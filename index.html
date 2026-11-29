@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://placehold.co; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <script>
     // Apply saved theme (or system preference) before first paint to avoid a flash
     (function () {
@@ -20,6 +21,8 @@
   <meta name="author" content="Ceasar Riko Priyo Susantio" />
   <meta name="theme-color" id="theme-color-meta" content="#B8F256" />
   <link rel="canonical" href="https://rikopriyo.github.io/" />
+  <!-- The portrait is the largest above-the-fold image: fetch it first -->
+  <link rel="preload" as="image" href="foto-ceasar-riko.jpeg" fetchpriority="high" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23B8F256'/%3E%3Crect x='4' y='4' width='56' height='56' rx='7' fill='none' stroke='%2318181B' stroke-width='4'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial,sans-serif' font-size='34' font-weight='900' text-anchor='middle' fill='%2318181B'%3ER%3C/text%3E%3C/svg%3E" />
   <!-- Social sharing preview -->
   <meta property="og:type" content="website" />
@@ -64,13 +67,18 @@
       ]
     }
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono, Caveat -->
+  <!-- Start connections early: they are needed for the first paint -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono, Caveat -->
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <!-- Font Awesome for UI & Social Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g"
+        crossorigin="anonymous">
 
   <script>
     tailwind.config = {
@@ -824,6 +832,8 @@
                 <img 
                   src="foto-ceasar-riko.jpeg" 
                   alt="Ceasar Riko Priyo Susantio" 
+                  width="339" height="581"
+                  fetchpriority="high" decoding="async"
                   class="w-full h-full object-cover object-top"
                   onerror="this.onerror=null; this.src='https://placehold.co/400x480/A5F3FC/18181B?text=Ceasar+Riko+%0ADKV+Surabaya';"
                 />
@@ -1010,7 +1020,8 @@
               <div class="aspect-[4/5] bg-sky border border-ink overflow-hidden">
                 <img
                   src="rector-award-prof-juwari.jpg"
-                  alt="Prof. Juwari menerima Piagam Penghargaan Rector Awards 2025 — FTIRS ITS"
+                  alt="Prof. Juwari menerima Piagam Penghargaan Rector Awards 2025 - FTIRS ITS"
+                  width="2560" height="1440"
                   loading="lazy" decoding="async"
                   class="w-full h-full object-cover"
                   style="object-position: 62% 50%;"
@@ -1026,7 +1037,8 @@
               <div class="aspect-[4/5] bg-lavender border border-ink overflow-hidden">
                 <img
                   src="prof-priyo-suprobo.jpeg"
-                  alt="Prof. Ir. Priyo Suprobo, M.S., Ph.D. — Ketua MWA ITS 2026–2031"
+                  alt="Prof. Ir. Priyo Suprobo, M.S., Ph.D. - Ketua MWA ITS 2026-2031"
+                  width="2047" height="2560"
                   loading="lazy" decoding="async"
                   class="w-full h-full object-cover"
                   onerror="this.onerror=null; this.src='https://placehold.co/320x400/E9D5FF/18181B?text=Prof.+Priyo+Suprobo';"
@@ -1044,7 +1056,8 @@
               <div class="aspect-[4/5] bg-mint border border-ink overflow-hidden">
                 <img
                   src="clash-of-flavors.jpg"
-                  alt="Clash of Flavors FTIRS vs Sekits — juara kategori Cita Rasa Terbaik"
+                  alt="Clash of Flavors FTIRS vs Sekits - juara kategori Cita Rasa Terbaik"
+                  width="2560" height="1441"
                   loading="lazy" decoding="async"
                   class="w-full h-full object-cover"
                   style="object-position: 55% 50%;"
@@ -1067,7 +1080,8 @@
               <div class="aspect-[4/5] bg-inkdeep border border-ink overflow-hidden flex items-center justify-center">
                 <img
                   src="proses-editing-konten-andrewarna.jpg"
-                  alt="Proses editing konten video di CapCut — Andrewarna Advertising"
+                  alt="Proses editing konten video di CapCut - Andrewarna Advertising"
+                  width="1600" height="900"
                   loading="lazy" decoding="async"
                   class="w-full h-full object-contain"
                   onerror="this.onerror=null; this.src='https://placehold.co/320x400/18181B/18181B?text=Video+Editing';"
@@ -1082,7 +1096,8 @@
               <div class="aspect-[4/5] bg-inkdeep border border-ink overflow-hidden">
                 <img
                   src="foto-proses-laser-akrilik.jpg"
-                  alt="Proses laser cutting akrilik — Andrewarna Advertising"
+                  alt="Proses laser cutting akrilik - Andrewarna Advertising"
+                  width="1125" height="1500"
                   loading="lazy" decoding="async"
                   class="w-full h-full object-cover"
                   onerror="this.onerror=null; this.src='https://placehold.co/320x400/18181B/A3E635?text=Laser+Cutting';"
@@ -1100,7 +1115,8 @@
               <div class="aspect-[4/5] bg-butter/70 border border-ink overflow-hidden">
                 <img
                   src="survey-wahyu.jpg"
-                  alt="Site survey pemasangan signage — Andrewarna Advertising"
+                  alt="Site survey pemasangan signage - Andrewarna Advertising"
+                  width="1125" height="1500"
                   loading="lazy" decoding="async"
                   class="w-full h-full object-cover"
                   onerror="this.onerror=null; this.src='https://placehold.co/320x400/FDE68A/18181B?text=Site+Survey';"
@@ -1193,12 +1209,12 @@
             SCHOOL PROJECTS
           </h2>
           <p class="font-mono text-xs sm:text-sm font-semibold text-ink/70 mt-2 max-w-xl">
-            Coursework collection — interface design, photography, motion graphics, apparel, 3D, nirmana, and poster design.
+            Coursework collection — interface design, photography, motion graphics, apparel, 3D, nirmana, poster design, and web apps.
             <span class="block mt-1 text-ink/50">Click a card to view details and zoom the photo.</span>
           </p>
         </div>
         <span id="project-count" aria-live="polite" aria-atomic="true" class="font-mono text-xs font-bold bg-surface border-2 border-ink px-3 py-1.5 rounded shadow-brutal-sm self-start md:self-auto shrink-0">
-          10 PROJECTS
+          13 PROJECTS
         </span>
       </div>
 
@@ -1222,12 +1238,16 @@
         <button data-filter="graphic-design" class="project-filter-btn btn-brutal bg-surface text-ink font-mono text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-md" aria-pressed="false">
           GRAPHIC DESIGN
         </button>
+        <button data-filter="web" class="project-filter-btn btn-brutal bg-surface text-ink font-mono text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-md" aria-pressed="false">
+          WEB
+        </button>
       </div>
 
       <!-- Project Cards Grid -->
       <!-- Foto tiap kartu: tugas-figma.jpg, fotografi.jpg, tugas-after-effects.jpg,
            tugas-baju.jpg, tugas-3d.jpg, nirmana-buaya.jpg, kira-jojo.jpg,
-           rock-design.jpg, raichu-design.jpg, yveltal-design.jpg
+           rock-design.jpg, raichu-design.jpg, yveltal-design.jpg,
+            preview-dashboard.jpeg, preview-RTools.jpeg, preview-notepad.jpeg
            (versi resolusi penuh ada di folder original/, tidak di-upload)
            Kalau file diganti/hilang, kartu otomatis balik ke ikon warna. -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -1239,7 +1259,7 @@
               <i class="fa-brands fa-figma text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">UI / UX</span>
             </div>
-            <img src="tugas-figma.jpg" alt="Tugas Figma — UI/UX prototype" loading="lazy" decoding="async"
+            <img src="tugas-figma.jpg" alt="Tugas Figma - UI/UX prototype" width="1600" height="441" loading="lazy" decoding="async"
                  class="relative w-full h-full object-contain" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1264,7 +1284,7 @@
               <i class="fa-solid fa-camera-retro text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">PHOTO SERIES</span>
             </div>
-            <img src="fotografi.jpg" alt="Tugas fotografi — photo series" loading="lazy" decoding="async"
+            <img src="fotografi.jpg" alt="Tugas fotografi - photo series" width="1208" height="1600" loading="lazy" decoding="async"
                  class="relative w-full h-full object-cover" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1289,7 +1309,7 @@
               <span class="font-display font-bold text-3xl mb-1">Ae</span>
               <span class="font-mono text-[9px] font-bold">MOTION</span>
             </div>
-            <img src="tugas-after-effects.jpg" alt="Tugas After Effects — motion graphics" loading="lazy" decoding="async"
+            <img src="tugas-after-effects.jpg" alt="Tugas After Effects - motion graphics" width="1600" height="900" loading="lazy" decoding="async"
                  class="relative w-full h-full object-cover" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1314,7 +1334,7 @@
               <i class="fa-solid fa-shirt text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">APPAREL</span>
             </div>
-            <img src="tugas-baju.jpg" alt="Tugas desain baju — apparel mockup" loading="lazy" decoding="async"
+            <img src="tugas-baju.jpg" alt="Tugas desain baju - apparel mockup" width="1345" height="1600" loading="lazy" decoding="async"
                  class="relative w-full h-full object-cover" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1339,7 +1359,7 @@
               <i class="fa-solid fa-cube text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">3D</span>
             </div>
-            <img src="tugas-3d.jpg" alt="Tugas 3D — object modeling and render" loading="lazy" decoding="async"
+            <img src="tugas-3d.jpg" alt="Tugas 3D - object modeling and render" width="1600" height="900" loading="lazy" decoding="async"
                  class="relative w-full h-full object-cover" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1364,7 +1384,7 @@
               <i class="fa-solid fa-shapes text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">BASIC DESIGN</span>
             </div>
-            <img src="nirmana-buaya.jpg" alt="Tugas nirmana — basic design composition" loading="lazy" decoding="async"
+            <img src="nirmana-buaya.jpg" alt="Tugas nirmana - basic design composition" width="1600" height="1129" loading="lazy" decoding="async"
                  class="relative w-full h-full object-cover" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1389,7 +1409,7 @@
               <i class="fa-solid fa-palette text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">POSTER / FEED</span>
             </div>
-            <img src="kira-jojo.jpg" alt="Poster Kira Jojo — graphic design inspired by Pinterest" loading="lazy" decoding="async"
+            <img src="kira-jojo.jpg" alt="Poster Kira Jojo - graphic design inspired by Pinterest" width="1131" height="1600" loading="lazy" decoding="async"
                  class="relative w-full h-full object-contain" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1414,7 +1434,7 @@
               <i class="fa-solid fa-palette text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">POSTER / FEED</span>
             </div>
-            <img src="rock-design.jpg" alt="Rock design poster — graphic design" loading="lazy" decoding="async"
+            <img src="rock-design.jpg" alt="Rock design poster - graphic design" width="1280" height="1600" loading="lazy" decoding="async"
                  class="relative w-full h-full object-contain" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1439,7 +1459,7 @@
               <i class="fa-solid fa-palette text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">POSTER / FEED</span>
             </div>
-            <img src="raichu-design.jpg" alt="Raichu design poster — graphic design" loading="lazy" decoding="async"
+            <img src="raichu-design.jpg" alt="Raichu design poster - graphic design" width="1131" height="1600" loading="lazy" decoding="async"
                  class="relative w-full h-full object-contain" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1464,7 +1484,7 @@
               <i class="fa-solid fa-palette text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">POSTER / FEED</span>
             </div>
-            <img src="yveltal-design.jpg" alt="Yveltal design poster — graphic design" loading="lazy" decoding="async"
+            <img src="yveltal-design.jpg" alt="Yveltal design poster - graphic design" width="1131" height="1600" loading="lazy" decoding="async"
                  class="relative w-full h-full object-contain" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
@@ -1478,6 +1498,84 @@
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Affinity by Canva</span>
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Pinterest</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 11 — Dashboard (Web App) -->
+        <article onclick="openProject(10)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+          <div class="relative aspect-[4/3] bg-butter border-b-2 border-ink overflow-hidden">
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
+              <i class="fa-solid fa-gauge-high text-3xl mb-1"></i>
+              <span class="font-mono text-[9px] font-bold">WEB APP</span>
+            </div>
+            <img src="preview-dashboard.jpeg" alt="Dashboard — neobrutalist digital date and clock web app" width="1535" height="728" decoding="async"
+                 class="relative w-full h-full object-cover" onerror="this.remove()" />
+          </div>
+          <div class="p-4 flex flex-col gap-2 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base uppercase leading-tight">Dashboard</h3>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">11</span>
+            </div>
+            <p class="font-sans text-xs leading-relaxed text-ink/80">
+              Neobrutalist digital dashboard — live date &amp; clock, calendar, chronometer, and world time in one screen.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">HTML</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">CSS</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">JavaScript</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 12 — RTools (Web App) -->
+        <article onclick="openProject(11)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+          <div class="relative aspect-[4/3] bg-mint border-b-2 border-ink overflow-hidden">
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
+              <i class="fa-solid fa-toolbox text-3xl mb-1"></i>
+              <span class="font-mono text-[9px] font-bold">WEB APP</span>
+            </div>
+            <img src="preview-RTools.jpeg" alt="RTools — all-in-one web utility hub" width="1518" height="726" decoding="async"
+                 class="relative w-full h-full object-cover" onerror="this.remove()" />
+          </div>
+          <div class="p-4 flex flex-col gap-2 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base uppercase leading-tight">RTools</h3>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">12</span>
+            </div>
+            <p class="font-sans text-xs leading-relaxed text-ink/80">
+              All-in-one web utility hub — color studio, civil/STEM calculators, and everyday tools in one place.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">HTML</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">CSS</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">JavaScript</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 13 — Notepad (Web App) -->
+        <article onclick="openProject(12)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+          <div class="relative aspect-[4/3] bg-sky border-b-2 border-ink overflow-hidden">
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
+              <i class="fa-solid fa-note-sticky text-3xl mb-1"></i>
+              <span class="font-mono text-[9px] font-bold">WEB APP</span>
+            </div>
+            <img src="preview-notepad.jpeg" alt="Notepad — neo-brutalist creative journal web app" width="1535" height="715" decoding="async"
+                 class="relative w-full h-full object-cover" onerror="this.remove()" />
+          </div>
+          <div class="p-4 flex flex-col gap-2 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base uppercase leading-tight">Notepad</h3>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">13</span>
+            </div>
+            <p class="font-sans text-xs leading-relaxed text-ink/80">
+              Neo-brutalist creative journal — a lightweight notepad web app for quick notes and ideas.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">HTML</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">CSS</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">JavaScript</span>
             </div>
           </div>
         </article>
@@ -1513,6 +1611,7 @@
               <img
                 src="logo-affinity.png"
                 alt="Affinity by Canva"
+                width="500" height="500"
                 class="w-8 h-8 mb-1 rounded-[7px] object-contain"
                 onerror="this.style.display='none'"
               />
@@ -1820,6 +1919,7 @@
             <img 
               src="foto-ceasar-riko.jpeg" 
               alt="Ceasar Riko Priyo Susantio" 
+              width="339" height="581"
               class="w-20 h-20 rounded-xl object-cover object-top border-2 border-ink shadow-brutal-sm shrink-0"
               onerror="this.style.display='none'"
             />
@@ -1963,7 +2063,7 @@
       }
     ];
 
-    // Detailed Data for the 10 School Projects (click card to open)
+    // Detailed Data for the 13 School Projects (click card to open)
     const projectDetails = [
       {
         title: "Figma Project",
@@ -2044,6 +2144,30 @@
         alt: "Yveltal design poster — graphic design",
         desc: "Dark, dramatic Pokémon-themed poster focused on contrast, atmosphere, and layered depth — a moodier counterpoint to the brighter pieces in this series.",
         tools: ["Affinity by Canva", "Pinterest", "Compositing", "Poster"]
+      },
+      {
+        title: "Dashboard",
+        badge: "WEB APP",
+        img: "preview-dashboard.jpeg",
+        alt: "Dashboard — neobrutalist digital date and clock web app",
+        desc: "Neobrutalist digital dashboard built with HTML, CSS, and JavaScript — live date & clock, calendar, chronometer, and world time in a single screen. Designed with the same brutalist visual language as this portfolio.",
+        tools: ["HTML", "CSS", "JavaScript", "Live Clock", "Calendar", "World Time"]
+      },
+      {
+        title: "RTools",
+        badge: "WEB APP",
+        img: "preview-RTools.jpeg",
+        alt: "RTools — all-in-one web utility hub",
+        desc: "All-in-one web utility hub: a color studio, civil/STEM calculators, and everyday tools in one place. Built as a single-file web app with a neo-brutalist interface.",
+        tools: ["HTML", "CSS", "JavaScript", "Color Studio", "Calculators", "Utilities"]
+      },
+      {
+        title: "Notepad",
+        badge: "WEB APP",
+        img: "preview-notepad.jpeg",
+        alt: "Notepad — neo-brutalist creative journal web app",
+        desc: "A lightweight neo-brutalist creative journal / notepad web app for quick notes and ideas — fast, minimal, and on-brand with the rest of the portfolio.",
+        tools: ["HTML", "CSS", "JavaScript", "Notes", "Local Storage"]
       }
     ];
 
