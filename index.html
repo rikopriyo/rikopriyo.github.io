@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://placehold.co; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <script>
+    // Lock scrolling while the intro loader is visible (JS-only, so no-JS visitors are never stuck)
+    document.documentElement.classList.add('is-loading');
+
     // Apply saved theme (or system preference) before first paint to avoid a flash
     (function () {
       var dark = false;
@@ -424,7 +427,7 @@
       top: 0;
       left: 0;
       pointer-events: none;
-      z-index: 9999;
+      z-index: 10002;
       opacity: 0;
       width: 20px;
       height: 20px;
@@ -715,9 +718,671 @@
         display: none !important;
       }
     }
+
+    /* ==================== Intro loader ==================== */
+    html.is-loading,
+    html.is-loading body {
+      overflow: hidden;
+    }
+
+    #loader {
+      --loader-accent: rgb(var(--c-lime));
+      --loader-pink: rgb(var(--c-pink));
+      --loader-lavender: rgb(var(--c-lavender));
+      --loader-butter: rgb(var(--c-butter));
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(0.9rem, 3.2vh, 2.1rem);
+      padding: clamp(1.1rem, 3.4vw, 2.6rem);
+      padding-top: max(clamp(1.1rem, 3.4vw, 2.6rem), env(safe-area-inset-top));
+      padding-bottom: max(clamp(1.1rem, 3.4vw, 2.6rem), env(safe-area-inset-bottom));
+      background-color: rgb(var(--c-cream));
+      background-image:
+        linear-gradient(rgb(var(--c-ink) / 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--c-ink) / 0.065) 1px, transparent 1px);
+      background-size: 64px 64px;
+      color: rgb(var(--c-ink));
+      overflow: hidden;
+      isolation: isolate;
+      transform: translate3d(0, 0, 0);
+      transition:
+        transform 0.8s cubic-bezier(0.76, 0, 0.24, 1),
+        visibility 0s linear 0.8s;
+      will-change: transform;
+    }
+    #loader.is-done {
+      transform: translate3d(0, -101%, 0);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    /* Safety net: if anything ever stops the loader script, reveal the page anyway */
+    html.is-loading #loader {
+      animation: loader-failsafe 0.35s 9s forwards;
+    }
+    @keyframes loader-failsafe {
+      to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
+
+    .loader-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .loader-frame {
+      position: absolute;
+      inset: clamp(8px, 1.2vw, 14px);
+      border: 2px solid rgb(var(--c-ink));
+      pointer-events: none;
+    }
+    .loader-frame::before,
+    .loader-frame::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 2px 2px 0 var(--c-shadow);
+    }
+    .loader-frame::before {
+      top: -9px;
+      left: -9px;
+      background: var(--loader-accent);
+    }
+    .loader-frame::after {
+      right: -9px;
+      bottom: -9px;
+      background: var(--loader-pink);
+    }
+
+    .loader-shape {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 3px 3px 0 var(--c-shadow);
+    }
+    .loader-shape--pink {
+      left: 8%;
+      top: 27%;
+      width: clamp(40px, 5.5vw, 68px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--loader-pink);
+    }
+    .loader-shape--lavender {
+      right: 9%;
+      top: 23%;
+      width: clamp(18px, 2.4vw, 30px);
+      aspect-ratio: 1;
+      background: var(--loader-lavender);
+      transform: rotate(14deg);
+    }
+
+    .loader-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .loader-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 7px 10px;
+      background: var(--loader-accent);
+      color: #18181B;
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 3px 3px 0 var(--c-shadow);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .loader-brand-dot {
+      width: 9px;
+      height: 9px;
+      flex: none;
+      background: #18181B;
+      animation: loader-pulse 1.25s steps(2, end) infinite;
+    }
+    @keyframes loader-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+    .loader-head-meta {
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgb(var(--c-ink) / 0.62);
+      white-space: nowrap;
+    }
+    .loader-count {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+      padding: 3px 9px 4px;
+      background: var(--loader-pink);
+      color: #18181B;
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 3px 3px 0 var(--c-shadow);
+      font-size: clamp(1.05rem, 2.6vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .loader-count-sign {
+      color: #18181B;
+      font-size: 0.62em;
+      margin-left: 0.12em;
+    }
+
+    .loader-center {
+      position: relative;
+      z-index: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.55rem, 1.5vh, 0.95rem);
+      text-align: center;
+    }
+    .loader-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 6px 10px;
+      background: rgb(var(--c-surface));
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 2px 2px 0 var(--c-shadow);
+      color: rgb(var(--c-ink));
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .loader-kicker::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      flex: none;
+      background: var(--loader-pink);
+    }
+    .loader-title {
+      margin: 0;
+      color: rgb(var(--c-ink));
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(3.1rem, 12.5vw, 8.5rem);
+      font-weight: 700;
+      line-height: 0.82;
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+    }
+    .loader-title span {
+      display: block;
+    }
+    .loader-title > .loader-title-block {
+      display: inline-block;
+      margin-top: 0.04em;
+      padding: 0 0.12em 0.04em;
+      background: var(--loader-accent);
+      color: #18181B;
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 6px 6px 0 var(--c-shadow);
+      transform: rotate(-1.5deg);
+    }
+    .loader-note {
+      margin: 0;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: clamp(9px, 1.4vw, 11px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgb(var(--c-ink) / 0.62);
+    }
+
+    .loader-foot {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 860px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.5rem, 1.2vh, 0.8rem);
+    }
+    .loader-quote-card {
+      position: relative;
+      padding: clamp(0.8rem, 1.6vw, 1.1rem) clamp(0.9rem, 1.9vw, 1.3rem);
+      background: rgb(var(--c-surface));
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 4px 4px 0 var(--c-shadow);
+    }
+    .loader-quote-card::after {
+      content: "";
+      position: absolute;
+      top: -12px;
+      right: 22px;
+      width: 62px;
+      height: 20px;
+      background: var(--loader-butter);
+      border: 2px solid rgb(var(--c-ink));
+      box-shadow: 2px 2px 0 var(--c-shadow);
+      transform: rotate(2.5deg);
+    }
+    .loader-quote-label {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: rgb(var(--c-ink) / 0.62);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .loader-quote-label::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      flex: none;
+      background: var(--loader-lavender);
+    }
+    .loader-quote {
+      margin: 0.55rem 0 0;
+      min-height: 2.8em;
+      font-size: clamp(0.92rem, 1.55vw, 1.08rem);
+      font-weight: 500;
+      line-height: 1.55;
+      color: rgb(var(--c-ink));
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .loader-quote::before {
+      content: "\201C";
+      color: var(--loader-lavender);
+    }
+    .loader-quote::after {
+      content: "\201D";
+      color: var(--loader-lavender);
+    }
+    .loader-quote.is-changing {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .loader-status {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.1rem;
+      color: rgb(var(--c-ink) / 0.62);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .loader-status span:first-child {
+      color: rgb(var(--c-ink));
+    }
+    .loader-track {
+      position: relative;
+      height: 14px;
+      border: 2px solid rgb(var(--c-ink));
+      background: rgb(var(--c-ink) / 0.06);
+      box-shadow: 4px 4px 0 var(--c-shadow);
+    }
+    .loader-fill {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        135deg,
+        var(--loader-accent) 0 8px,
+        #9EDB3F 8px 16px
+      );
+      transition: width 0.18s linear;
+      will-change: width;
+    }
+
+    @media (max-width: 900px) {
+      .loader-shape {
+        display: none;
+      }
+    }
+    @media (max-width: 640px) {
+      .loader-head-meta {
+        display: none;
+      }
+      .loader-title {
+        font-size: clamp(3rem, 15vw, 4.6rem);
+      }
+      .loader-quote-card {
+        padding: 0.8rem 0.9rem;
+      }
+      .loader-quote-card::after {
+        right: 16px;
+        width: 48px;
+        height: 17px;
+      }
+      .loader-quote {
+        min-height: 6.2em;
+        font-size: 0.92rem;
+      }
+      .loader-status {
+        letter-spacing: 0.14em;
+      }
+    }
+    @media (max-height: 640px) {
+      #loader {
+        gap: 0.6rem;
+      }
+      .loader-title {
+        font-size: clamp(2.4rem, 8.8vh, 4.2rem);
+      }
+      .loader-note {
+        display: none;
+      }
+      .loader-quote-card {
+        padding: 8px 12px;
+      }
+      .loader-quote-card::after,
+      .loader-quote-label {
+        display: none;
+      }
+      .loader-quote {
+        margin-top: 0;
+        min-height: 2.6em;
+      }
+      .loader-foot {
+        gap: 0.4rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .loader-brand-dot {
+        animation: none;
+      }
+      #loader,
+      #loader.is-done,
+      .loader-quote,
+      .loader-fill {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-cream text-ink font-sans antialiased selection:bg-lime selection:text-ink overflow-x-hidden">
+
+  <!-- ==================== INTRO LOADER ==================== -->
+  <div id="loader" role="status" aria-live="polite">
+    <span class="loader-sr">Loading Ceasar Riko's portfolio.</span>
+    <div class="loader-frame" aria-hidden="true"></div>
+    <div class="loader-shape loader-shape--pink" aria-hidden="true"></div>
+    <div class="loader-shape loader-shape--lavender" aria-hidden="true"></div>
+
+    <div class="loader-head" aria-hidden="true">
+      <span class="loader-brand"><span class="loader-brand-dot"></span>RIKO PRIYO</span>
+      <span class="loader-head-meta">DKV Creative — Surabaya</span>
+      <span class="loader-count"><span id="loader-count">0</span><span class="loader-count-sign">%</span></span>
+    </div>
+
+    <div class="loader-center" aria-hidden="true">
+      <span class="loader-kicker">Portfolio / 2026</span>
+      <div class="loader-title"><span>CEASAR</span><span class="loader-title-block">RIKO</span></div>
+      <p class="loader-note">Graphic Design · Photography · Motion</p>
+    </div>
+
+    <div class="loader-foot" aria-hidden="true">
+      <div class="loader-quote-card">
+        <p class="loader-quote-label">Words to keep going</p>
+        <blockquote class="loader-quote" id="loader-quote"></blockquote>
+      </div>
+      <div class="loader-status">
+        <span>Loading experience</span>
+        <span id="loader-quote-counter">01 / 56</span>
+      </div>
+      <div class="loader-track"><span class="loader-fill" id="loader-fill"></span></div>
+    </div>
+  </div>
+
+  <noscript>
+    <style>
+      html.is-loading, html.is-loading body { overflow: auto !important; }
+      #loader { display: none !important; }
+    </style>
+  </noscript>
+
+  <script>
+    (function () {
+      var loader = document.getElementById('loader');
+      var root = document.documentElement;
+      if (!loader) {
+        root.classList.remove('is-loading');
+        return;
+      }
+
+      var quotes = [
+        "Courage is knowing fear and making that fear your own.",
+        "What is courage? Courage is owning your fear!",
+        "I will not regret anything. I have no regrets about the path I have chosen.",
+        "Even if I die, my spirit will live on!",
+        "A true gentleman has to be brave enough to fight even when he knows he will lose.",
+        "Humanity's greatest strength is the ability to overcome fear through sheer willpower.",
+        "Pain and suffering are temporary, but honor and pride last forever.",
+        "No matter how dark the night, the sun will always rise again.",
+        "When you're backed into a corner, that's when you show what you're really made of.",
+        "A true warrior doesn't need to rely on tricks—only his own strength and resolve.",
+        "There is strength hidden in this body, abilities undreamed of.",
+        "I'll use my legs to run away, and my brain to turn the tables!",
+        "When things look hopeless, that's the exact moment you have to smile and outsmart your fate.",
+        "Live your life with no regrets, and face every challenge head-on.",
+        "Even a cornered rat will bite the cat if it fights for its life.",
+        "Never underestimate the power of human ingenuity and determination.",
+        "Impossible? We did a lot of impossible things on this journey. I'm tired of hearing that things are impossible or useless. Those words mean nothing to us.",
+        "There's only one reason why you lost. One simple answer. You really pissed me off.",
+        "A true gentleman is brave enough to go into a fight he knows he'll lose.",
+        "Don't worry about me. Just keep moving forward.",
+        "The journey may be brutal, but every step brings us closer to our goal.",
+        "You can't judge someone's worth until you've walked through hell beside them.",
+        "Stand proud, even when the entire world stands against you.",
+        "Fate only favors those who refuse to bow down.",
+        "I'm going to fix that! Even if it's broken, I'll put it back together.",
+        "No matter how impossible things seem, if you have the Golden Spirit, you can overcome anything.",
+        "I refuse! One of my absolute favorite things to do is to tell someone who thinks they're strong, 'No.'",
+        "You have to look forward and keep walking, no matter how hard it gets.",
+        "What makes someone truly strong isn't their power, it's the heart they use to protect others.",
+        "Even an ordinary town holds extraordinary courage when people stand together.",
+        "Break me down as much as you want—my spirit is unbreakable.",
+        "Real dignity comes from staying true to yourself, even when nobody is watching.",
+        "I have a dream that I know is just.",
+        "This is what resolve is! It is to carve out your destined path through the darkened waste!",
+        "We are all slaves to fate, but that doesn't mean we stop fighting.",
+        "What matters isn't the result. When you only seek results, you start looking for shortcuts... and lose sight of the truth.",
+        "Resolve isn't about sacrificing yourself—it's about lighting up the path forward in pitch darkness.",
+        "Even if you are born in the mud, you still have the right to reach for the stars.",
+        "Never let fear dictate your choices; let your conviction lead the way.",
+        "A true leader carries the weight of everyone's hopes without ever looking back.",
+        "I'm not going to run away anymore. I'm going to face my destiny head-on.",
+        "Even if I'm trapped in a stone ocean, my soul is completely free.",
+        "True strength isn't about never falling—it's about getting back up every time you do.",
+        "Do you believe in 'gravity'? That there is a reason we meet the people we are meant to meet?",
+        "Walls can lock up your body, but they can never imprison your will.",
+        "Hope is the thread that pulls you out of the deepest abyss.",
+        "Every struggle you endure is shaping you into someone unstoppable.",
+        "Even at the end of the universe, a single spark of courage can rewrite destiny.",
+        "The shortest route was a detour. It was the detour that was our shortest path.",
+        "This story is the tale of me starting to walk. Not in the physical sense... but in an adolescence to adulthood sort of way.",
+        "If your heart is wavering, do not shoot; because then a new path will be opened for you.",
+        "My heart and actions are utterly unclouded! They are all those of Justice!",
+        "Starting from zero means you have nothing to lose and everything to gain.",
+        "Every fall teaches you how to rise stronger and ride further.",
+        "Spin your own fate into motion instead of waiting for miracles.",
+        "True growth begins the moment you accept your weaknesses and keep pushing forward anyway."
+      ];
+
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var countEl = document.getElementById('loader-count');
+      var fillEl = document.getElementById('loader-fill');
+      var quoteEl = document.getElementById('loader-quote');
+      var quoteCounterEl = document.getElementById('loader-quote-counter');
+
+      var start = performance.now();
+      var minDuration = reduceMotion ? 500 : 1600;
+      var loaded = document.readyState === 'complete';
+      var forceComplete = false;
+      var finishing = false;
+      var finished = false;
+      var shown = 0;
+      var lastShown = -1;
+      var timers = [];
+
+      document.body.setAttribute('aria-busy', 'true');
+
+      function pad(value) {
+        return value < 10 ? '0' + value : String(value);
+      }
+
+      var quoteIndex = Math.floor(Math.random() * quotes.length);
+
+      function paintQuote() {
+        quoteEl.textContent = quotes[quoteIndex];
+        quoteCounterEl.textContent = pad(quoteIndex + 1) + ' / ' + pad(quotes.length);
+      }
+
+      paintQuote();
+
+      if (!reduceMotion) {
+        timers.push(window.setInterval(function () {
+          quoteEl.classList.add('is-changing');
+          timers.push(window.setTimeout(function () {
+            quoteIndex = (quoteIndex + 1) % quotes.length;
+            paintQuote();
+            quoteEl.classList.remove('is-changing');
+          }, 280));
+        }, 2600));
+      }
+
+      function render(value) {
+        var whole = Math.floor(value);
+        if (whole !== lastShown) {
+          lastShown = whole;
+          countEl.textContent = String(whole);
+        }
+        fillEl.style.width = value.toFixed(2) + '%';
+      }
+
+      function releasePage() {
+        if (finished) return;
+        finished = true;
+        timers.forEach(function (timer) {
+          window.clearInterval(timer);
+          window.clearTimeout(timer);
+        });
+        timers = [];
+        root.classList.remove('is-loading');
+        document.body.removeAttribute('aria-busy');
+        Array.prototype.forEach.call(document.querySelectorAll('[data-loader-inert]'), function (el) {
+          el.removeAttribute('inert');
+          el.removeAttribute('data-loader-inert');
+        });
+      }
+
+      function finish() {
+        if (finishing) return;
+        finishing = true;
+        timers.forEach(function (timer) {
+          window.clearInterval(timer);
+          window.clearTimeout(timer);
+        });
+        timers = [];
+        quoteEl.classList.remove('is-changing');
+        render(100);
+        countEl.textContent = '100';
+        fillEl.style.width = '100%';
+
+        var hideDelay = reduceMotion ? 0 : 200;
+        var removeDelay = reduceMotion ? 0 : 800;
+
+        window.setTimeout(function () {
+          loader.classList.add('is-done');
+          loader.setAttribute('aria-hidden', 'true');
+          window.setTimeout(function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+            releasePage();
+          }, removeDelay);
+        }, hideDelay);
+      }
+
+      window.addEventListener('load', function () {
+        loaded = true;
+      }, { once: true });
+
+      // Never trap a visitor behind the loader
+      window.setTimeout(function () {
+        forceComplete = true;
+      }, 4500);
+      window.setTimeout(function () {
+        if (loader.parentNode) {
+          loader.classList.add('is-done');
+          window.setTimeout(function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+            releasePage();
+          }, 900);
+        } else {
+          releasePage();
+        }
+      }, 9000);
+
+      document.addEventListener('DOMContentLoaded', function () {
+        Array.prototype.forEach.call(document.body.children, function (el) {
+          if (el === loader) return;
+          var tag = el.tagName;
+          if (tag === 'SCRIPT' || tag === 'NOSCRIPT' || tag === 'STYLE' || tag === 'LINK') return;
+          el.setAttribute('inert', '');
+          el.setAttribute('data-loader-inert', '');
+        });
+      });
+
+      function frame(now) {
+        if (finishing) return;
+        var elapsed = now - start;
+        var progressTime = Math.min(1, elapsed / (reduceMotion ? 500 : 1500));
+        var simulated = 92 * (1 - Math.pow(1 - progressTime, 3));
+        var ready = forceComplete || (loaded && elapsed >= minDuration);
+        var target = ready ? 100 : simulated;
+        shown += (target - shown) * (ready ? 0.17 : 0.08);
+        if (ready && shown > 99.35) shown = 100;
+        render(shown);
+        if (shown >= 100) {
+          finish();
+          return;
+        }
+        window.requestAnimationFrame(frame);
+      }
+
+      window.requestAnimationFrame(frame);
+    })();
+  </script>
 
   <a href="#about" class="skip-link">SKIP TO CONTENT <span aria-hidden="true">↓</span></a>
 
