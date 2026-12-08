@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://placehold.co; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <script>
     // Lock scrolling while the intro loader is visible (JS-only, so no-JS visitors are never stuck)
@@ -254,6 +254,40 @@
       box-shadow: 1px 1px 0px 0px var(--c-shadow);
     }
 
+    /* ==================== Typography refinement ==================== */
+    p,
+    li {
+      text-wrap: pretty;
+    }
+    h1,
+    h2,
+    h3,
+    h4,
+    blockquote,
+    .loader-quote {
+      text-wrap: balance;
+    }
+    /* Fluid section titles: smooth from phone to desktop instead of a hard jump */
+    h2.section-title {
+      font-size: clamp(2rem, 1.55rem + 2.3vw, 3.25rem);
+      line-height: 0.95;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+    @media (max-width: 380px) {
+      h2.section-title {
+        font-size: 1.92rem;
+      }
+    }
+    #about h1 {
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    #about-card > p {
+      max-width: 66ch;
+      text-wrap: pretty;
+    }
+
     /* Translucent Washi Masking Tape */
     .washi-tape {
       background-color: rgba(253, 224, 71, 0.9);
@@ -266,8 +300,13 @@
     .os-folder {
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .os-folder:hover {
-      transform: translateY(-5px) scale(1.06);
+    @media (hover: hover) and (pointer: fine) {
+      .os-folder:hover {
+        transform: translateY(-5px) scale(1.06);
+      }
+    }
+    .os-folder:active {
+      transform: translateY(-1px) scale(0.97);
     }
 
     /* Custom Scrollbar */
@@ -296,6 +335,31 @@
       translate: 0 0;
     }
 
+    /* Filter feedback: cards ease in instead of snapping */
+    @keyframes filter-in {
+      from { opacity: 0; scale: 0.985; }
+      to { opacity: 1; scale: 1; }
+    }
+    #school-works article.is-filtering,
+    .work-card.is-filtering {
+      animation: filter-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes count-bump {
+      0% { scale: 1; }
+      40% { scale: 1.07; }
+      100% { scale: 1; }
+    }
+    #project-count.count-bump {
+      animation: count-bump 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes toast-in {
+      from { opacity: 0; translate: 0 10px; scale: 0.98; }
+      to { opacity: 1; translate: 0 0; scale: 1; }
+    }
+    #toast-box:not(.hidden) {
+      animation: toast-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     /* Project cards press down when clicked */
     #school-works article {
       transition:
@@ -319,9 +383,11 @@
     #skills-edu .rounded-2xl.reveal {
       translate: 0 0;
     }
-    #skills-edu .rounded-2xl:hover {
-      translate: 0 -3px;
-      box-shadow: 6px 6px 0px 0px var(--c-shadow);
+    @media (hover: hover) and (pointer: fine) {
+      #skills-edu .rounded-2xl:hover {
+        translate: 0 -3px;
+        box-shadow: 6px 6px 0px 0px var(--c-shadow);
+      }
     }
 
     /* Modal pop-in when opened */
@@ -366,7 +432,11 @@
       #cv-modal:not(.hidden),
       #project-modal:not(.hidden) > div,
       #case-study-modal:not(.hidden) > div,
-      #cv-modal:not(.hidden) > div {
+      #cv-modal:not(.hidden) > div,
+      #school-works article.is-filtering,
+      .work-card.is-filtering,
+      #project-count.count-bump,
+      #toast-box:not(.hidden) {
         animation: none !important;
         opacity: 1 !important;
         translate: none !important;
@@ -521,9 +591,21 @@
       transform-origin: 0 50%;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .nav-link:hover::after,
     .nav-link.is-active::after {
       transform: scaleX(1);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-link:hover::after {
+        transform: scaleX(1);
+      }
+    }
+    header a,
+    header button {
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    header a:active,
+    header button:active {
+      transform: translateY(1px);
     }
     section[id],
     footer[id] {
@@ -629,6 +711,91 @@
       }
     }
 
+    /* ==================== Touch + safe-area refinement ==================== */
+    #back-to-top {
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+      left: max(1.25rem, env(safe-area-inset-left));
+    }
+    #toast-box {
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+      right: max(1.25rem, env(safe-area-inset-right));
+    }
+
+    @media (max-width: 900px), (hover: none), (pointer: coarse) {
+      .btn-brutal,
+      .project-filter-btn,
+      .filter-btn,
+      .mobile-nav-link,
+      .skip-link,
+      #about a[href*="instagram"],
+      #about a[href^="mailto"],
+      #about button[onclick^="copyText"] {
+        min-height: 44px;
+      }
+      .project-filter-btn,
+      .filter-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      header .nav-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+      }
+      #mobile-nav .mobile-nav-link {
+        display: flex;
+        align-items: center;
+        padding: 0.4rem 0;
+        border-bottom: 1px dashed rgb(var(--c-ink) / 0.18);
+      }
+      #mobile-nav .mobile-nav-link:last-child {
+        border-bottom: 0;
+      }
+      #mobile-nav .mobile-nav-link:active {
+        background: rgb(var(--c-lime) / 0.35);
+      }
+      #about a[href*="instagram"] {
+        min-height: 44px;
+      }
+      #about a[href^="mailto"],
+      #about button[onclick^="copyText"] {
+        display: inline-flex;
+        align-items: center;
+      }
+      #theme-toggle,
+      #about button[onclick^="copyText"] {
+        min-width: 44px;
+      }
+      html .text-\[9px\],
+      html .text-\[10px\] {
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      html .text-\[8px\] {
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      header > a[href="#"] {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        font-size: 0.95rem;
+      }
+      header a[href="#contact"] {
+        min-width: 44px;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        justify-content: center;
+      }
+      header a[href="#contact"] span {
+        display: none;
+      }
+    }
+
     /* ==================== Hero polaroid: straighten on hover ==================== */
     .polaroid {
       transition:
@@ -681,14 +848,16 @@
       --card-lift: 0px;
       transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--card-lift));
     }
-    #school-works article:hover {
-      --card-lift: -4px;
+    @media (hover: hover) and (pointer: fine) {
+      #school-works article:hover {
+        --card-lift: -4px;
+      }
+      #school-works article:hover img {
+        scale: 1.05;
+      }
     }
     #school-works article img {
       transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #school-works article:hover img {
-      scale: 1.05;
     }
 
     /* Print Styles for CV Modal */
@@ -955,7 +1124,7 @@
     .loader-note {
       margin: 0;
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: clamp(9px, 1.4vw, 11px);
+      font-size: clamp(10px, 1.4vw, 11px);
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: rgb(var(--c-ink) / 0.62);
@@ -996,7 +1165,7 @@
       gap: 0.55rem;
       color: rgb(var(--c-ink) / 0.62);
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.2em;
       text-transform: uppercase;
@@ -1037,7 +1206,7 @@
       margin-top: 0.1rem;
       color: rgb(var(--c-ink) / 0.62);
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.2em;
       text-transform: uppercase;
@@ -1411,10 +1580,10 @@
           <i class="fa-solid fa-moon theme-icon-moon text-base" aria-hidden="true"></i>
           <i class="fa-solid fa-sun theme-icon-sun text-base" aria-hidden="true"></i>
         </button>
-        <button id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden px-4 border-l-2 border-ink bg-cream hover:bg-butter flex items-center justify-center">
+        <button id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden px-4 border-l-2 border-ink bg-cream hover:bg-butter flex items-center justify-center">
           <i class="fa-solid fa-bars text-lg"></i>
         </button>
-        <a href="#contact" class="bg-lavender text-white font-mono font-bold text-xs sm:text-sm px-4 sm:px-6 py-3.5 border-l-2 border-ink flex items-center gap-2 hover:bg-inkdeep transition-colors">
+        <a href="#contact" aria-label="Contact me" class="bg-lavender text-white font-mono font-bold text-xs sm:text-sm px-4 sm:px-6 py-3.5 border-l-2 border-ink flex items-center gap-2 hover:bg-inkdeep transition-colors">
           <span>CONTACT ME</span>
           <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
         </a>
@@ -1454,7 +1623,7 @@
         <div class="relative w-full max-w-sm flex flex-col items-center">
           
           <!-- Floating OS Folder 1: Top Right (ftirs_its_01) -->
-          <button onclick="filterAndScroll('its')" title="Jump to FTIRS ITS Experience" class="os-folder absolute -top-3 -right-1 sm:-right-5 z-20 flex flex-col items-center cursor-pointer focus:outline-none">
+          <button onclick="filterAndScroll('its')" title="Jump to FTIRS ITS Experience" class="os-folder absolute -top-3 -right-1 sm:-right-5 z-20 flex flex-col items-center cursor-pointer">
             <svg class="w-14 h-12 drop-shadow-[2px_2px_0px_#18181B]" viewBox="0 0 64 52" fill="none">
               <path d="M2 8C2 4.68629 4.68629 2 8 2H22L28 9H56C59.3137 9 62 11.6863 62 15V44C62 47.3137 59.3137 50 56 50H8C4.68629 50 2 47.3137 2 44V8Z" fill="#A5F3FC" stroke="#18181B" stroke-width="2.5"/>
               <path d="M2 16H62V44C62 47.3137 59.3137 50 56 50H8C4.68629 50 2 47.3137 2 44V16Z" fill="#CFFAFE" stroke="#18181B" stroke-width="2.5"/>
@@ -1463,7 +1632,7 @@
           </button>
 
           <!-- Floating OS Folder 2: Bottom Left (andrewarna_02) -->
-          <button onclick="filterAndScroll('andrewarna')" title="Jump to Andrewarna Experience" class="os-folder absolute bottom-6 -left-2 sm:-left-6 z-20 flex flex-col items-center cursor-pointer focus:outline-none">
+          <button onclick="filterAndScroll('andrewarna')" title="Jump to Andrewarna Experience" class="os-folder absolute bottom-6 -left-2 sm:-left-6 z-20 flex flex-col items-center cursor-pointer">
             <svg class="w-14 h-12 drop-shadow-[2px_2px_0px_#18181B]" viewBox="0 0 64 52" fill="none">
               <path d="M2 8C2 4.68629 4.68629 2 8 2H22L28 9H56C59.3137 9 62 11.6863 62 15V44C62 47.3137 59.3137 50 56 50H8C4.68629 50 2 47.3137 2 44V8Z" fill="#B8F256" stroke="#18181B" stroke-width="2.5"/>
               <path d="M2 16H62V44C62 47.3137 59.3137 50 56 50H8C4.68629 50 2 47.3137 2 44V16Z" fill="#D9F99D" stroke="#18181B" stroke-width="2.5"/>
@@ -1472,7 +1641,7 @@
           </button>
 
           <!-- Floating OS Folder 3: Bottom Right (cv_riko.pdf) -->
-          <button onclick="openCVModal()" title="Open Interactive CV" class="os-folder absolute -bottom-3 -right-1 sm:-right-4 z-20 flex flex-col items-center cursor-pointer focus:outline-none">
+          <button onclick="openCVModal()" title="Open Interactive CV" class="os-folder absolute -bottom-3 -right-1 sm:-right-4 z-20 flex flex-col items-center cursor-pointer">
             <svg class="w-14 h-12 drop-shadow-[2px_2px_0px_#18181B]" viewBox="0 0 64 52" fill="none">
               <path d="M2 8C2 4.68629 4.68629 2 8 2H22L28 9H56C59.3137 9 62 11.6863 62 15V44C62 47.3137 59.3137 50 56 50H8C4.68629 50 2 47.3137 2 44V8Z" fill="#FDE047" stroke="#18181B" stroke-width="2.5"/>
               <path d="M2 16H62V44C62 47.3137 59.3137 50 56 50H8C4.68629 50 2 47.3137 2 44V16Z" fill="#FEF08A" stroke="#18181B" stroke-width="2.5"/>
@@ -1610,20 +1779,20 @@
           <span class="inline-block bg-butter text-inkdeep border-2 border-ink px-3 py-1 rounded font-mono text-xs font-bold shadow-brutal-sm mb-2">
             2026 INTERNSHIP &amp; CREATIVE TRACK RECORD
           </span>
-          <h2 class="font-display font-bold text-3xl sm:text-5xl uppercase tracking-tight text-ink">
+          <h2 class="section-title font-display font-bold text-3xl sm:text-5xl uppercase tracking-tight text-ink">
             FEATURED WORKS &amp; EXPERIENCE
           </h2>
         </div>
 
         <!-- Interactive Filter Pills -->
-        <div class="flex flex-wrap gap-2" id="work-filters">
-          <button data-filter="all" class="filter-btn btn-brutal bg-inkdeep text-white font-mono text-xs font-bold px-3.5 py-2 rounded-md">
+        <div class="flex flex-wrap gap-2" id="work-filters" role="group" aria-label="Filter featured works by experience">
+          <button data-filter="all" class="filter-btn btn-brutal bg-inkdeep text-white font-mono text-xs font-bold px-3.5 py-2 rounded-md" aria-pressed="true">
             ALL (02)
           </button>
-          <button data-filter="its" class="filter-btn btn-brutal bg-surface text-ink font-mono text-xs font-bold px-3.5 py-2 rounded-md">
+          <button data-filter="its" class="filter-btn btn-brutal bg-surface text-ink font-mono text-xs font-bold px-3.5 py-2 rounded-md" aria-pressed="false">
             FTIRS ITS SURABAYA
           </button>
-          <button data-filter="andrewarna" class="filter-btn btn-brutal bg-surface text-ink font-mono text-xs font-bold px-3.5 py-2 rounded-md">
+          <button data-filter="andrewarna" class="filter-btn btn-brutal bg-surface text-ink font-mono text-xs font-bold px-3.5 py-2 rounded-md" aria-pressed="false">
             ANDREWARNA ADVERTISING
           </button>
         </div>
@@ -1870,16 +2039,16 @@
           <span class="inline-block bg-lime border-2 border-ink px-3 py-1 rounded font-mono text-xs font-bold shadow-brutal-sm mb-2">
             SCHOOL ASSIGNMENTS // SMKN 10 SURABAYA
           </span>
-          <h2 class="font-display font-bold text-3xl sm:text-5xl uppercase tracking-tight text-ink">
+          <h2 class="section-title font-display font-bold text-3xl sm:text-5xl uppercase tracking-tight text-ink">
             SCHOOL PROJECTS
           </h2>
           <p class="font-mono text-xs sm:text-sm font-semibold text-ink/70 mt-2 max-w-xl">
-            Coursework collection — interface design, photography, motion graphics, apparel, 3D, nirmana, poster design, and web apps.
-            <span class="block mt-1 text-ink/50">Click a card to view details and zoom the photo.</span>
+            Coursework collection: interface design, photography, motion graphics, apparel, 3D, nirmana, poster design, and web apps.
+            <span class="block mt-1 text-ink/65">Click a card to view details and zoom the photo.</span>
           </p>
         </div>
         <span id="project-count" aria-live="polite" aria-atomic="true" class="font-mono text-xs font-bold bg-surface border-2 border-ink px-3 py-1.5 rounded shadow-brutal-sm self-start md:self-auto shrink-0">
-          13 PROJECTS
+          15 PROJECTS
         </span>
       </div>
 
@@ -1911,7 +2080,7 @@
       <!-- Project Cards Grid -->
       <!-- Foto tiap kartu: tugas-figma.jpg, fotografi.jpg, tugas-after-effects.jpg,
            tugas-baju.jpg, tugas-3d.jpg, nirmana-buaya.jpg, kira-jojo.jpg,
-           rock-design.jpg, raichu-design.jpg, yveltal-design.jpg,
+           rock-design.jpg, raichu-design.jpg, yveltal-design.jpg, tari-remo.jpg,
             preview-dashboard.jpeg, preview-RTools.jpeg, preview-notepad.jpeg
            (versi resolusi penuh ada di folder original/, tidak di-upload)
            Kalau file diganti/hilang, kartu otomatis balik ke ikon warna. -->
@@ -1933,7 +2102,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">01</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Mobile &amp; web app prototypes — wireframes, component libraries, and clickable flows.
+              Mobile and web app prototypes with wireframes, component libraries, and clickable flows.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Figma</span>
@@ -1958,11 +2127,11 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">02</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Portrait, product, and event photo series — composition, lighting, and color grading.
+              Portrait, product, and event photo series with attention to composition, lighting, and color grading.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Camera</span>
-              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Lightroom</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Color Grading</span>
             </div>
           </div>
         </article>
@@ -1983,7 +2152,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">03</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Motion graphics and kinetic typography — animation, transitions, and sound sync.
+              Motion graphics and kinetic typography, covering animation, transitions, and sound sync.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">After Effects</span>
@@ -2008,7 +2177,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">04</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Apparel design — pattern exploration, typography placement, and garment mockups.
+              Apparel design with pattern exploration, typography placement, and garment mockups.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Illustrator</span>
@@ -2033,7 +2202,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">05</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              3D modeling and rendering — object build, materials, and lighting setup.
+              3D modeling and rendering, covering object build, materials, and lighting setup.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Blender</span>
@@ -2058,7 +2227,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">06</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Basic design study — line, shape, rhythm, and composition with mixed media.
+              Basic design study of line, shape, rhythm, and composition with mixed media.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Manual</span>
@@ -2083,7 +2252,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">07</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Pinterest-inspired posters and social media layouts — moodboard to final composition.
+              Pinterest-inspired posters and social media layouts, from moodboard to final composition.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Affinity by Canva</span>
@@ -2108,7 +2277,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">08</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Pinterest-inspired posters and social media layouts — moodboard to final composition.
+              Pinterest-inspired posters and social media layouts, from moodboard to final composition.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Affinity by Canva</span>
@@ -2133,7 +2302,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">09</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Pinterest-inspired posters and social media layouts — moodboard to final composition.
+              Pinterest-inspired posters and social media layouts, from moodboard to final composition.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Affinity by Canva</span>
@@ -2158,7 +2327,7 @@
               <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">10</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Pinterest-inspired posters and social media layouts — moodboard to final composition.
+              Pinterest-inspired posters and social media layouts, from moodboard to final composition.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Affinity by Canva</span>
@@ -2167,34 +2336,87 @@
           </div>
         </article>
 
-        <!-- 11 — Dashboard (Web App) -->
-        <article onclick="openProject(10)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+        <!-- 11 — Tari Remo Poster -->
+        <article onclick="openProject(10)" data-category="graphic-design" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+          <div class="relative aspect-[4/3] bg-cream border-b-2 border-ink overflow-hidden">
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
+              <i class="fa-solid fa-masks-theater text-3xl mb-1"></i>
+              <span class="font-mono text-[9px] font-bold">POSTER / FEED</span>
+            </div>
+            <img src="tari-remo.jpg" alt="Tari Remo poster — traditional East Javanese dance graphic design" width="1200" height="1697" loading="lazy" decoding="async"
+                 class="relative w-full h-full object-contain" onerror="this.remove()" />
+          </div>
+          <div class="p-4 flex flex-col gap-2 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base uppercase leading-tight">Tari Remo</h3>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">11</span>
+            </div>
+            <p class="font-sans text-xs leading-relaxed text-ink/80">
+              Tari Remo poster: East Javanese dance reimagined with bold type, layered ornament, and a modern graphic edge.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Affinity by Canva</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Typography</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Poster</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 12 — Linkin Park Poster -->
+        <article onclick="openProject(11)" data-category="graphic-design" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+          <div class="relative aspect-[4/3] bg-pink border-b-2 border-ink overflow-hidden">
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
+              <i class="fa-solid fa-compact-disc text-3xl mb-1"></i>
+              <span class="font-mono text-[9px] font-bold">POSTER / FEED</span>
+            </div>
+            <img src="poster-linkin-park.jpg" alt="Linkin Park poster - One Step Closer collage" width="1200" height="1697" loading="lazy" decoding="async"
+                 class="relative w-full h-full object-contain" onerror="this.remove()" />
+          </div>
+          <div class="p-4 flex flex-col gap-2 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base uppercase leading-tight">Linkin Park</h3>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">12</span>
+            </div>
+            <p class="font-sans text-xs leading-relaxed text-ink/80">
+              One Step Closer poster with magenta halftones, cutout band portraits, and layered album discs.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Affinity by Canva</span>
+              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">Pinterest</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 13 — Dashboard (Web App) -->
+        <article onclick="openProject(12)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
           <div class="relative aspect-[4/3] bg-butter border-b-2 border-ink overflow-hidden">
             <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
               <i class="fa-solid fa-gauge-high text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">WEB APP</span>
             </div>
-            <img src="preview-dashboard.jpeg" alt="Dashboard — neobrutalist digital date and clock web app" width="1535" height="728" decoding="async"
+            <img src="preview-dashboard.jpeg" alt="Dashboard web app with live date and clock" width="1535" height="728" decoding="async"
                  class="relative w-full h-full object-cover" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
             <div class="flex items-start justify-between gap-2">
               <h3 class="font-display font-bold text-base uppercase leading-tight">Dashboard</h3>
-              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">11</span>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">13</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Neobrutalist digital dashboard — live date &amp; clock, calendar, chronometer, and world time in one screen.
+              Digital dashboard with a live date and clock, calendar, chronometer, and world time on one screen.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">HTML</span>
-              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">CSS</span>
-              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">JavaScript</span>
+              <a href="https://rikopriyo.github.io/dashboardbyriko/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                 class="btn-brutal bg-lime text-ink font-mono text-[10px] font-bold px-2 py-1 rounded inline-flex items-center gap-1">
+                LIVE APP <i class="fa-solid fa-arrow-up-right-from-square text-[9px]" aria-hidden="true"></i>
+              </a>
             </div>
           </div>
         </article>
 
-        <!-- 12 — RTools (Web App) -->
-        <article onclick="openProject(11)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+        <!-- 14 — RTools (Web App) -->
+        <article onclick="openProject(13)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
           <div class="relative aspect-[4/3] bg-mint border-b-2 border-ink overflow-hidden">
             <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
               <i class="fa-solid fa-toolbox text-3xl mb-1"></i>
@@ -2206,41 +2428,45 @@
           <div class="p-4 flex flex-col gap-2 flex-1">
             <div class="flex items-start justify-between gap-2">
               <h3 class="font-display font-bold text-base uppercase leading-tight">RTools</h3>
-              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">12</span>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">14</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              All-in-one web utility hub — color studio, civil/STEM calculators, and everyday tools in one place.
+              All-in-one web utility hub with a color studio, civil/STEM calculators, and everyday tools.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">HTML</span>
-              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">CSS</span>
-              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">JavaScript</span>
+              <a href="https://rikopriyo.github.io/RTools/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                 class="btn-brutal bg-lime text-ink font-mono text-[10px] font-bold px-2 py-1 rounded inline-flex items-center gap-1">
+                LIVE APP <i class="fa-solid fa-arrow-up-right-from-square text-[9px]" aria-hidden="true"></i>
+              </a>
             </div>
           </div>
         </article>
 
-        <!-- 13 — Notepad (Web App) -->
-        <article onclick="openProject(12)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
+        <!-- 15 — Notepad (Web App) -->
+        <article onclick="openProject(14)" data-category="web" class="group bg-surface border-2 border-ink rounded-xl shadow-brutal overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1 hover:shadow-brutal-lg">
           <div class="relative aspect-[4/3] bg-sky border-b-2 border-ink overflow-hidden">
             <div class="absolute inset-0 flex flex-col items-center justify-center text-ink">
               <i class="fa-solid fa-note-sticky text-3xl mb-1"></i>
               <span class="font-mono text-[9px] font-bold">WEB APP</span>
             </div>
-            <img src="preview-notepad.jpeg" alt="Notepad — neo-brutalist creative journal web app" width="1535" height="715" decoding="async"
+            <img src="preview-notepad.jpeg" alt="Notepad creative journal web app" width="1535" height="715" decoding="async"
                  class="relative w-full h-full object-cover" onerror="this.remove()" />
           </div>
           <div class="p-4 flex flex-col gap-2 flex-1">
             <div class="flex items-start justify-between gap-2">
               <h3 class="font-display font-bold text-base uppercase leading-tight">Notepad</h3>
-              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">13</span>
+              <span class="font-mono text-[10px] font-bold bg-butter border border-ink px-1.5 py-0.5 rounded shrink-0">15</span>
             </div>
             <p class="font-sans text-xs leading-relaxed text-ink/80">
-              Neo-brutalist creative journal — a lightweight notepad web app for quick notes and ideas.
+              Lightweight creative journal for quick notes and ideas.
             </p>
             <div class="flex flex-wrap gap-1.5 mt-auto pt-2">
               <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">HTML</span>
-              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">CSS</span>
-              <span class="font-mono text-[10px] font-bold bg-cream border border-ink px-1.5 py-0.5 rounded">JavaScript</span>
+              <a href="https://rikopriyo.github.io/notepadbyriko/" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                 class="btn-brutal bg-lime text-ink font-mono text-[10px] font-bold px-2 py-1 rounded inline-flex items-center gap-1">
+                LIVE APP <i class="fa-solid fa-arrow-up-right-from-square text-[9px]" aria-hidden="true"></i>
+              </a>
             </div>
           </div>
         </article>
@@ -2254,7 +2480,7 @@
       <!-- Column 1: TECHNICAL SKILLS (5 cols) -->
       <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 border-b-2 lg:border-b-0 lg:border-r-2 border-ink flex flex-col justify-between">
         <div>
-          <h2 class="font-display font-bold text-3xl uppercase tracking-tight text-ink mb-6">
+          <h2 class="section-title font-display font-bold text-3xl uppercase tracking-tight text-ink mb-6">
             SKILLS
           </h2>
 
@@ -2439,7 +2665,7 @@
     <footer id="contact" class="bg-pink/65 p-6 sm:p-10 lg:p-12">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div>
-          <h2 class="font-display font-bold text-3xl sm:text-5xl uppercase leading-none tracking-tight text-ink">
+          <h2 class="section-title font-display font-bold text-3xl sm:text-5xl uppercase leading-none tracking-tight text-ink">
             LET'S BUILD SOMETHING <br class="hidden sm:inline" />
             AMAZING TOGETHER!
           </h2>
@@ -2552,7 +2778,14 @@
           </div>
           <p id="pm-desc" class="font-sans text-sm leading-relaxed text-ink/80"></p>
           <div id="pm-tools" class="flex flex-wrap gap-1.5"></div>
-          <p class="font-mono text-[10px] font-bold text-ink/50 mt-auto pt-3 border-t-2 border-dashed border-ink/20">
+          <div id="pm-live-wrap" class="hidden mt-1">
+            <a id="pm-live" href="#" target="_blank" rel="noopener noreferrer"
+               class="btn-brutal bg-lime text-ink font-mono text-xs font-bold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-2 w-full sm:w-auto">
+              <span>OPEN LIVE APP</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px]" aria-hidden="true"></i>
+            </a>
+          </div>
+          <p class="font-mono text-[10px] font-bold text-ink/65 mt-auto pt-3 border-t-2 border-dashed border-ink/20">
             CLICK PHOTO TO ZOOM IN / OUT &nbsp;•&nbsp; SMKN 10 SURABAYA
           </p>
         </div>
@@ -2680,7 +2913,7 @@
   </div>
 
   <!-- ==================== TOAST NOTIFICATION BOX (No alert()) ==================== -->
-  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden bg-inkdeep text-white border-2 border-lime px-4 py-3 rounded-lg shadow-brutal font-mono text-xs flex items-center gap-2.5">
+  <div id="toast-box" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden bg-inkdeep text-white border-2 border-lime px-4 py-3 rounded-lg shadow-brutal font-mono text-xs flex items-center gap-2.5">
     <span class="w-2.5 h-2.5 rounded-full bg-lime"></span>
     <span id="toast-message">Copied to clipboard!</span>
   </div>
@@ -2728,7 +2961,7 @@
       }
     ];
 
-    // Detailed Data for the 13 School Projects (click card to open)
+    // Detailed Data for the 15 School Projects (click card to open)
     const projectDetails = [
       {
         title: "Figma Project",
@@ -2744,14 +2977,14 @@
         img: "fotografi.jpg",
         alt: "Tugas fotografi — photo series",
         desc: "A photo series covering portrait, product, and event shots. Practiced composition, natural and artificial lighting, and color grading so the whole set keeps one consistent mood.",
-        tools: ["Camera", "Lighting", "Lightroom", "Color Grading"]
+        tools: ["Camera", "Lighting", "Color Grading"]
       },
       {
         title: "After Effects Project",
         badge: "MOTION",
         img: "tugas-after-effects.jpg",
         alt: "Tugas After Effects — motion graphics",
-        desc: "Motion graphics exercise in After Effects — kinetic typography, animated transitions, and timing synced to audio. Built from layered compositions with simple expressions to keep the motion clean.",
+        desc: "Motion graphics exercise in After Effects: kinetic typography, animated transitions, and timing synced to audio. I built it from layered compositions with simple expressions to keep the motion clean.",
         tools: ["After Effects", "Kinetic Typography", "Transitions", "Sound Sync"]
       },
       {
@@ -2759,7 +2992,7 @@
         badge: "APPAREL",
         img: "tugas-baju.jpg",
         alt: "Tugas desain baju — apparel mockup",
-        desc: "Apparel design coursework — explored garment silhouettes, typography placement, and print-ready artwork, then presented the final result as a clean garment mockup.",
+        desc: "Apparel design coursework exploring garment silhouettes, typography placement, and print-ready artwork, then presented as a clean garment mockup.",
         tools: ["Illustrator", "Apparel Design", "Typography", "Mockup"]
       },
       {
@@ -2767,7 +3000,7 @@
         badge: "3D",
         img: "tugas-3d.jpg",
         alt: "Tugas 3D — object modeling and render",
-        desc: "3D project in Blender — modeled the object from primitives, applied materials, set up three-point lighting, and rendered a final still image.",
+        desc: "3D project in Blender: modeled the object from primitives, applied materials, set up three-point lighting, and rendered a final still image.",
         tools: ["Blender", "Modeling", "Materials", "Render"]
       },
       {
@@ -2775,7 +3008,7 @@
         badge: "BASIC DESIGN",
         img: "nirmana-buaya.jpg",
         alt: "Tugas nirmana — basic design composition",
-        desc: "Nirmana (basic design) study — an exploration of line, shape, rhythm, and balance with mixed media. The crocodile composition trains sensitivity to negative space, repetition, and visual weight.",
+        desc: "Nirmana (basic design) study exploring line, shape, rhythm, and balance with mixed media. The crocodile composition trains sensitivity to negative space, repetition, and visual weight.",
         tools: ["Manual", "Mixed Media", "Composition", "Rhythm"]
       },
       {
@@ -2791,7 +3024,7 @@
         badge: "POSTER / FEED",
         img: "rock-design.jpg",
         alt: "Rock design poster — graphic design",
-        desc: "Energetic music poster built around gritty texture, strong type hierarchy, and a bold color palette — designed to read instantly from a distance and on a phone screen.",
+        desc: "Energetic music poster built around gritty texture, strong type hierarchy, and a bold color palette, designed to read instantly from a distance and on a phone screen.",
         tools: ["Affinity by Canva", "Pinterest", "Typography", "Poster"]
       },
       {
@@ -2807,32 +3040,51 @@
         badge: "POSTER / FEED",
         img: "yveltal-design.jpg",
         alt: "Yveltal design poster — graphic design",
-        desc: "Dark, dramatic Pokémon-themed poster focused on contrast, atmosphere, and layered depth — a moodier counterpoint to the brighter pieces in this series.",
+        desc: "Dark, dramatic Pokémon-themed poster focused on contrast, atmosphere, and layered depth. A moodier counterpoint to the brighter pieces in this series.",
         tools: ["Affinity by Canva", "Pinterest", "Compositing", "Poster"]
+      },
+      {
+        title: "Tari Remo — Poster",
+        badge: "POSTER / FEED",
+        img: "tari-remo.jpg",
+        alt: "Tari Remo poster — traditional East Javanese dance graphic design",
+        desc: "A Tari Remo poster fully designed in Affinity by Canva. The traditional East Javanese dance is reinterpreted with a strong central silhouette, layered ornament, and bold display type, giving the performance a modern graphic edge while keeping its cultural character.",
+        tools: ["Affinity by Canva", "Typography", "Composition", "Poster"]
+      },
+      {
+        title: "Linkin Park — Poster",
+        badge: "POSTER / FEED",
+        img: "poster-linkin-park.jpg",
+        alt: "Linkin Park poster — One Step Closer collage",
+        desc: "A Linkin Park poster for One Step Closer, made in Affinity by Canva and inspired by Pinterest collage trends. Magenta and black halftones, cutout band portraits, and layered album discs carry the nu-metal energy.",
+        tools: ["Affinity by Canva", "Pinterest", "Typography", "Collage"]
       },
       {
         title: "Dashboard",
         badge: "WEB APP",
         img: "preview-dashboard.jpeg",
-        alt: "Dashboard — neobrutalist digital date and clock web app",
-        desc: "Neobrutalist digital dashboard built with HTML, CSS, and JavaScript — live date & clock, calendar, chronometer, and world time in a single screen. Designed with the same brutalist visual language as this portfolio.",
-        tools: ["HTML", "CSS", "JavaScript", "Live Clock", "Calendar", "World Time"]
+        alt: "Dashboard web app with live date and clock",
+        desc: "A digital dashboard in pure HTML with a live date and clock, calendar, chronometer, and world time on one screen. It uses the same bold borders and offset shadows as this portfolio.",
+        tools: ["HTML", "Live Clock", "Calendar", "World Time"],
+        live: "https://rikopriyo.github.io/dashboardbyriko/"
       },
       {
         title: "RTools",
         badge: "WEB APP",
         img: "preview-RTools.jpeg",
         alt: "RTools — all-in-one web utility hub",
-        desc: "All-in-one web utility hub: a color studio, civil/STEM calculators, and everyday tools in one place. Built as a single-file web app with a neo-brutalist interface.",
-        tools: ["HTML", "CSS", "JavaScript", "Color Studio", "Calculators", "Utilities"]
+        desc: "An all-in-one utility hub: a color studio, civil/STEM calculators, and everyday tools in one place. It runs as a single HTML file and keeps the same bold, high-contrast interface as the rest of this portfolio.",
+        tools: ["HTML", "Color Studio", "Calculators", "Utilities"],
+        live: "https://rikopriyo.github.io/RTools/"
       },
       {
         title: "Notepad",
         badge: "WEB APP",
         img: "preview-notepad.jpeg",
-        alt: "Notepad — neo-brutalist creative journal web app",
-        desc: "A lightweight neo-brutalist creative journal / notepad web app for quick notes and ideas — fast, minimal, and on-brand with the rest of the portfolio.",
-        tools: ["HTML", "CSS", "JavaScript", "Notes", "Local Storage"]
+        alt: "Notepad creative journal web app",
+        desc: "A lightweight creative journal and notepad web app for quick notes and ideas. Fast, minimal, and on-brand with the rest of the portfolio.",
+        tools: ["HTML", "Notes", "Local Storage"],
+        live: "https://rikopriyo.github.io/notepadbyriko/"
       }
     ];
 
@@ -2856,6 +3108,17 @@
       document.getElementById('pm-tools').innerHTML = item.tools
         .map(t => `<span class="font-mono text-[11px] font-bold bg-cream border border-ink px-2 py-0.5 rounded">${t}</span>`)
         .join('');
+
+      const liveWrap = document.getElementById('pm-live-wrap');
+      const liveLink = document.getElementById('pm-live');
+      if (item.live) {
+        liveLink.href = item.live;
+        liveWrap.classList.remove('hidden');
+      } else {
+        liveLink.removeAttribute('href');
+        liveWrap.classList.add('hidden');
+      }
+
       pmImgWrap.classList.remove('zoomed');
     }
 
@@ -2910,6 +3173,15 @@
       });
     });
 
+    // Shared filter feedback
+    function animateFilterIn(el) {
+      el.classList.remove('is-filtering');
+      void el.offsetWidth;
+      el.classList.add('is-filtering');
+      window.clearTimeout(el._filterTimer);
+      el._filterTimer = window.setTimeout(() => el.classList.remove('is-filtering'), 340);
+    }
+
     // School Project category filtering
     (function initProjectFilters() {
       const buttons = document.querySelectorAll('.project-filter-btn');
@@ -2935,11 +3207,17 @@
             visible += 1;
             // Cards first shown by a filter should not stay stuck at opacity 0
             card.classList.add('is-visible');
+            animateFilterIn(card);
           }
         });
 
         if (countLabel) {
           countLabel.textContent = `${String(visible).padStart(2, '0')} PROJECT${visible === 1 ? '' : 'S'}`;
+          countLabel.classList.remove('count-bump');
+          void countLabel.offsetWidth;
+          countLabel.classList.add('count-bump');
+          window.clearTimeout(countLabel._bumpTimer);
+          countLabel._bumpTimer = window.setTimeout(() => countLabel.classList.remove('count-bump'), 420);
         }
       }
 
@@ -3351,15 +3629,29 @@
     // Mobile Menu Toggle
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileNav = document.getElementById('mobile-nav');
+    const mobileMenuIcon = mobileMenuBtn ? mobileMenuBtn.querySelector('i') : null;
+
+    function setMobileMenu(open) {
+      mobileNav.classList.toggle('hidden', !open);
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      mobileMenuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (mobileMenuIcon) {
+        mobileMenuIcon.classList.toggle('fa-bars', !open);
+        mobileMenuIcon.classList.toggle('fa-xmark', open);
+      }
+    }
+
     mobileMenuBtn.addEventListener('click', () => {
-      const nowHidden = mobileNav.classList.toggle('hidden');
-      mobileMenuBtn.setAttribute('aria-expanded', String(!nowHidden));
+      setMobileMenu(mobileNav.classList.contains('hidden'));
     });
     mobileNav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        mobileNav.classList.add('hidden');
-        mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', () => setMobileMenu(false));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileNav.classList.contains('hidden')) {
+        setMobileMenu(false);
+        mobileMenuBtn.focus();
+      }
     });
 
     // Work / Experience Category Filtering
@@ -3375,13 +3667,15 @@
           btn.classList.remove('bg-inkdeep', 'text-white');
           btn.classList.add('bg-surface', 'text-ink');
         }
+        btn.setAttribute('aria-pressed', String(btn.dataset.filter === category));
       });
 
       workCards.forEach(card => {
-        if (category === 'all' || card.dataset.category === category) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
+        const show = category === 'all' || card.dataset.category === category;
+        card.classList.toggle('hidden', !show);
+        if (show) {
+          card.classList.add('is-visible');
+          animateFilterIn(card);
         }
       });
     }
@@ -3502,6 +3796,9 @@
       const toast = document.getElementById('toast-box');
       document.getElementById('toast-message').textContent = msg;
       toast.classList.remove('hidden');
+      toast.style.animation = 'none';
+      void toast.offsetWidth;
+      toast.style.animation = '';
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3000);
     }
